@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>错题本</title>
+<style>
+/* 钉钉进步体的系统族名是「钉钉进步体」，Safari / Firefox 只按族名匹配，
+   写 'DingTalk JinBuTi' 会回落成苹方，所以随项目内嵌字体文件 */
+@font-face {
+  font-family: 'DingTalk JinBuTi';
+  src: url('assets/fonts/DingTalkJinBuTi.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/* ============================================================
+   设计令牌
+   ============================================================ */
+:root {
+  --blue: #4199fb;
+  --green: #06bf8f;
+  --star: #fda96b;
+
+  --ink: #222;
+  --ink-2: #666;
+  --ink-3: #999;
+  --ink-strong: #000;
+
+  --fill: #f2f2f2;
+  --ring: #f1f1f1;
+  --glass: rgba(255, 255, 255, .4);
+  --glass-soft: rgba(255, 255, 255, .2);
+
+  --font: 'PingFang SC', 'PingFangSC-Regular', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  --font-display: 'DingTalk JinBuTi', '钉钉进步体', 'PingFang SC', 'PingFangSC-Regular', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+
+  --r-card: 20px;
+  --r-tag: 8px;
+  --r-pill: 112px;
+}
+
+/* ============================================================
+   基础
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  display: flex;
+  background: var(--fill);
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, ul, li, figure { margin: 0; padding: 0; font-weight: inherit; }
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+ul { list-style: none; }
+img { display: block; max-width: none; }
+svg { display: block; }
+i { font-style: normal; }
+
+/* DingTalk JinBuTi 在 Chrome 里的基线偏低约 0.1em，按字号等比上移对齐 */
+.section-title,
+.blob__title b,
+.scard__title,
+.weekly__title,
+.panel-title { transform: translateY(-.1em); }
+
+.page {
+  position: relative;
+  z-index: 0;
+  flex: none;
+  width: 1280px;
+  height: 800px;
+  margin: auto;
+  overflow: hidden;
+  background: var(--fill);
+}
+/* 背景位图以 60% 不透明度叠在 #f2f2f2 上 */
+.bg {
+  position: absolute;
+  left: 227px;
+  top: -321.5px;
+  width: 827px;
+  height: 1470px;
+  transform: rotate(270deg);
+  object-fit: cover;
+  opacity: .6;
+}
+
+.glass,
+.pill {
+  position: absolute;
+  background: var(--glass);
+}
+.glass { border-radius: var(--r-card); }
+.pill {
+  border-radius: var(--r-pill);
+  background: var(--glass-soft);
+}
+.glass::before,
+.pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--stroke);
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+}
+.glass::before { padding: 1px; }
+.pill::before {
+  padding: .642857px;
+  --stroke: linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .15) 100%);
+}
+
+/* ============================================================
+   顶栏
+   ============================================================ */
+.topbar__title {
+  position: absolute;
+  left: 108px;
+  top: 38px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 34px;
+  white-space: nowrap;
+}
+.pill--icon {
+  width: 54px;
+  height: 54px;
+  top: 28px;
+  padding: 0 2px 2px 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink-strong);
+}
+.pill--entry {
+  left: 1110px;
+  top: 28px;
+  width: 140px;
+  height: 54px;
+  padding: 15px 0 0 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.pill--entry svg { margin-top: 1px; color: var(--ink-strong); }
+
+.subjects {
+  left: 489px;
+  top: 28px;
+  width: 607px;
+  height: 54px;
+}
+.subjects__active,
+.subjects__item {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+.subjects__active {
+  left: 6px;
+  top: 6px;
+  width: 99px;
+  height: 42px;
+  padding: 8px 36px 6px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 46px;
+  background: var(--glass);
+  transition: background-color .24s ease;
+}
+/* 首页没有选中学科，只留文字，去掉高亮胶囊 */
+.page.is-home .subjects__active { background: transparent; }
+.subjects__item { top: 15px; left: var(--x); }
+.subjects b {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--ink);
+}
+.subjects i {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   复习建议（左侧主区）
+   ============================================================ */
+.section-title {
+  position: absolute;
+  left: 30px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 34px;
+  white-space: nowrap;
+}
+.section-title--review { top: 121px; }
+.section-date {
+  position: absolute;
+  left: 180px;
+  top: 129px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.sub-title {
+  position: absolute;
+  left: 31px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.sub-title--fix { top: 173px; }
+.sub-title--weak { top: 478px; }
+.sub-note {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.sub-note--fix { left: 135px; top: 177px; }
+.sub-note--weak { left: 151px; top: 482px; }
+
+/* 进度条 */
+.progress {
+  position: absolute;
+  left: 281px;
+  top: 129px;
+  width: 629px;
+  height: 20px;
+  border-radius: 40px;
+  background: var(--glass);
+}
+.progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 254px;
+  border-radius: 40px;
+  background: rgba(6, 191, 143, .2);
+}
+.progress__dots {
+  position: absolute;
+  left: 390px;
+  top: 129px;
+  display: flex;
+  gap: 105px;
+}
+.dot {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--dot, var(--green));
+}
+.dot--todo { --dot: rgba(255, 255, 255, .4); }
+.dot__check,
+.dot__gift {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  color: #fff;
+}
+.dot__check--todo { color: var(--ink-3); }
+.dot__gift {
+  left: 3px;
+  top: 4px;
+  width: 13px;
+  height: 13px;
+  color: var(--ink-3);
+}
+.dot--todo::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  background: rgba(255, 255, 255, .4);
+}
+
+/* 主面板 */
+.panel--review {
+  left: 30px;
+  top: 211px;
+  width: 880px;
+  height: 252px;
+  --stroke: linear-gradient(231.36deg, rgba(255, 255, 255, 0) 54.91%, #fff 90.83%);
+}
+
+.review-head {
+  position: absolute;
+  left: 24px;
+  top: 17px;
+  width: 242px;
+  height: 36px;
+}
+.review-head__ring {
+  position: absolute;
+  left: -.5px;
+  top: .5px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 4px solid var(--ring);
+  color: var(--blue);
+}
+.review-head__ring svg { position: absolute; inset: -4px; }
+.review-head__count {
+  position: absolute;
+  left: 52px;
+  top: 1px;
+  width: 190px;
+  height: 34px;
+  white-space: nowrap;
+}
+.review-head__count b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 34px;
+}
+.review-head__count span {
+  position: absolute;
+  left: 33px;
+  top: 9px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ink-2);
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 89px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: var(--r-tag);
+  background: var(--blue);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: .04em;
+  color: #fff;
+  white-space: nowrap;
+}
+.btn--fix {
+  position: absolute;
+  left: 767px;
+  top: 16px;
+}
+
+/* 题目卡 */
+.qcards {
+  position: absolute;
+  left: 24px;
+  top: 66px;
+  display: flex;
+  gap: 24px;
+}
+.qcard {
+  position: relative;
+  flex: none;
+  width: 404px;
+  height: 170px;
+}
+.qcard__under {
+  position: absolute;
+  left: 12px;
+  top: 7px;
+  width: 380px;
+  height: 170px;
+  border-radius: var(--r-card);
+  background: var(--glass);
+}
+.qcard__body {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-card);
+  background: #fff;
+}
+.tag {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  height: 25px;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-tag);
+  background: var(--fill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.qcard__text {
+  position: absolute;
+  left: 16px;
+  top: 53px;
+  width: 372px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+.qcard__solved {
+  position: absolute;
+  left: 16px;
+  top: 137px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.qcard__go {
+  position: absolute;
+  left: 339px;
+  top: 106px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink-strong);
+}
+.qcard__go svg {
+  position: absolute;
+  left: 12px;
+  top: 13px;
+  width: 24px;
+  height: 24px;
+}
+.stars {
+  position: absolute;
+  left: 298px;
+  top: 20px;
+  display: flex;
+  width: 90px;
+  height: 18px;
+  color: var(--star);
+}
+.stars svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 1.5px 1px;
+}
+.stars svg.is-outline { padding: 1.5px; }
+
+/* ============================================================
+   薄弱项卡片（不规则白色块）
+   ============================================================ */
+.blobs {
+  position: absolute;
+  left: 30px;
+  top: 516px;
+  display: flex;
+  gap: 24px;
+}
+.blob {
+  position: relative;
+  flex: none;
+  width: 202px;
+  height: 114px;
+}
+.blob__shape {
+  position: absolute;
+  inset: 0;
+  width: 202px;
+  height: 114px;
+  fill: rgba(255, 255, 255, .8);
+}
+.blob__title {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  font-size: 16px;
+  line-height: 28px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.blob__title b {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 28px;
+}
+.blob__title i {
+  display: block;
+  margin-top: -3px;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 22px;
+}
+.blob__num {
+  position: absolute;
+  left: 15px;
+  top: 71px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 34px;
+  color: var(--num, var(--blue));
+}
+.blob__total {
+  position: absolute;
+  left: 32px;
+  top: 78px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.blob__btn {
+  position: absolute;
+  left: var(--btn-x, 154px);
+  top: 0;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--btn, var(--blue));
+  color: #fff;
+}
+.blob__btn--check { --btn: var(--green); }
+.blob__btn--check svg { width: 21px; height: 20px; }
+.blob__btn--arrow svg { width: 17px; height: 17px; }
+.blob__btn--arrow.is-shifted { padding-right: 1px; }
+
+/* ============================================================
+   底部每周高频错题
+   ============================================================ */
+.weekly {
+  position: absolute;
+  left: 30px;
+  top: 672px;
+  width: 880px;
+  height: 92px;
+  border-radius: var(--r-card);
+  background: rgba(255, 255, 255, .8);
+}
+.weekly__inner {
+  position: absolute;
+  left: 154px;
+  top: 18px;
+  width: 702px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.weekly__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.weekly__title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+}
+.weekly__tag {
+  padding: 4px 8px;
+  border-radius: var(--r-tag);
+  background: var(--fill);
+  font-size: 12px;
+  line-height: 17px;
+  letter-spacing: .04em;
+}
+.weekly__desc {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   右侧：我的错题 / 我的薄弱项
+   ============================================================ */
+.panel--mine {
+  left: 934px;
+  width: 316px;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.panel--mine.is-errors {
+  top: 132px;
+  height: 276px;
+  --stroke: linear-gradient(213.16deg, rgba(255, 255, 255, 0) 33.51%, #fff 96.21%);
+}
+.panel--mine.is-weak {
+  top: 426px;
+  height: 344px;
+  --stroke: linear-gradient(203.57deg, rgba(255, 255, 255, 0) 28.47%, #fff 94.42%);
+}
+.panel-title {
+  position: absolute;
+  left: 18px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--ink-strong);
+  white-space: nowrap;
+}
+.panel-title--errors { top: 24px; }
+.panel-title--weak { top: 24px; }
+
+.rows {
+  position: absolute;
+  left: 18px;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.rows--errors { top: 68px; }
+.rows--weak { top: 68px; }
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.row__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.row__icon {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+}
+.row__icon img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  height: var(--w);
+  margin: var(--my) 0 0 calc(var(--w) / -2);
+}
+.row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.row__name {
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.row__meta {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.row__go {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+}
+.row__ring {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--ring-color, var(--ring));
+}
+.row__ring--done { --ring-color: var(--green); }
+.row__arc {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 36px;
+  height: 36px;
+  color: var(--blue);
+}
+.row__chevron {
+  position: absolute;
+  left: 15px;
+  top: 16px;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-2);
+}
+
+/* ============================================================
+   插图
+   ============================================================ */
+.ill-paper {
+  position: absolute;
+  left: 624px;
+  top: -17px;
+  width: 163px;
+  height: 136px;
+  transform: scaleX(-1);
+  opacity: .6;
+}
+.ill-folder {
+  position: absolute;
+  left: 20px;
+  top: 632px;
+  width: 174px;
+  height: 174px;
+}
+
+/* ============================================================
+   视图切换：顶栏常驻，下方在「学科宫格首页」与「单科详情」间切换
+   ============================================================ */
+.view {
+  position: absolute;
+  inset: 0;
+  transition: opacity .24s ease, transform .24s ease;
+  /* 视图铺满整页，不能挡住常驻顶栏的点击；交互交给子元素与 inert */
+  pointer-events: none;
+}
+.view > * { pointer-events: auto; }
+.view--home { opacity: 0; transform: translateX(20px); }
+.page.is-home .view--detail { opacity: 0; transform: translateX(-20px); }
+.page.is-home .view--home { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .view { transition: none; } }
+
+.pill--icon:focus-visible,
+.blob__btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   错题本首页（学科宫格）
+   ============================================================ */
+.home {
+  left: 115px;
+  top: 180px;
+  display: grid;
+  grid-template-columns: repeat(4, 238px);
+  gap: 50px 36px;
+}
+.scard {
+  position: relative;
+  width: 238px;
+  height: 184px;
+}
+.scard__shape {
+  position: absolute;
+  inset: 0;
+  width: 238px;
+  height: 184px;
+  fill: #fff;
+}
+.scard__ring {
+  position: absolute;
+  left: 22px;
+  top: 14px;
+  width: 38px;
+  height: 38px;
+  color: var(--blue);
+}
+.scard__title {
+  position: absolute;
+  left: 79px;
+  top: 18px;
+  font-family: var(--font-display);
+  font-size: 27px;
+  line-height: 34px;
+  white-space: nowrap;
+}
+.scard__list {
+  position: absolute;
+  left: 25px;
+  top: 60px;
+  font-size: 16px;
+  line-height: 35px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+/* 24px 数字若按 34px 行高参与排版会把行盒顶边抬高 3px，压成 0 后只画字形不动行高 */
+.scard__list b {
+  margin-right: 3px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 0;
+  vertical-align: -3px;
+  color: var(--blue);
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     图标
+     ============================================================ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- 36px 进度环 -->
+    <symbol id="i-ring" viewBox="0 0 36 36">
+      <circle cx="18" cy="18" r="17" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-arc" viewBox="0 0 36 36">
+      <path d="M34.971 17.023A17 17 0 1 1 19.008 1.03" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-arc-thick" viewBox="0 0 36 36">
+      <path d="M33.972 18.949A16 16 0 1 1 20.088 2.137" fill="none" stroke="currentColor" stroke-width="4"/>
+    </symbol>
+
+    <!-- 箭头 -->
+    <symbol id="i-chevron-right-18" viewBox="0 0 18 18">
+      <path d="M6.5 3.5 12 9l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chevron-left-24" viewBox="0 0 24 24">
+      <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chevron-right-24" viewBox="0 0 24 24">
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 17 17">
+      <path d="M4.5 1H16v11.5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M16 1 1 16" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 20.5 20" preserveAspectRatio="none">
+      <path d="M1 10.25 7.86 17.14 19.2 1" fill="none" stroke="currentColor" stroke-width="3.55"/>
+    </symbol>
+
+    <!-- 顶栏图标 -->
+    <symbol id="i-grid" viewBox="0 0 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="1" y="1" width="7" height="10" rx=".5"/>
+        <rect x="1" y="15" width="7" height="4" rx=".5"/>
+        <rect x="12" y="1" width="7" height="7.5" rx=".5"/>
+        <rect x="12" y="12.5" width="7" height="6.5" rx=".5"/>
+      </g>
+    </symbol>
+    <symbol id="i-camera-plus" viewBox="0 0 23 20">
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11.344 1L12.884 1A.884.884 0 0 1 13.371 1.146L16.613 3.286A.842.842 0 0 0 17.077 3.425L17.383 3.425C19.734 3.425 21.572 5.263 21.572 7.614L21.572 13.293C21.572 15.746 19.245 18.073 16.792 18.073L5.896 18.073C3.443 18.073 1.116 15.746 1.116 13.293L1.116 7.614C1.116 5.263 2.954 3.425 5.305 3.425L5.611 3.425A.842.842 0 0 0 6.075 3.286L9.317 1.146A.884.884 0 0 1 9.804 1Z"/>
+        <path d="M6.9 10.25h8.95M11.375 5.775v8.95"/>
+      </g>
+    </symbol>
+
+    <!-- 星级 -->
+    <symbol id="i-star" viewBox="0 0 16 15">
+      <path d="M8 .62 9.899 5.657 15.276 5.906 11.072 9.268 12.497 14.459 8 11.5 3.503 14.459 4.928 9.268.724 5.906 6.101 5.657Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-star-outline" viewBox="0 0 15 15">
+      <path d="M7.5 .56 9.528 5.659 15.004 6.012 10.781 9.516 12.138 14.833 7.5 11.9 2.862 14.833 4.219 9.516-.004 6.012 5.472 5.659Z" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="i-gift" viewBox="0 0 12.5 12.5">
+      <g fill="none" stroke="currentColor" stroke-width="1.25">
+        <rect x=".5" y="3.5" width="11.5" height="3"/>
+        <rect x="1.75" y="7.25" width="9" height="4.75"/>
+        <path d="M6.25 2.2V12"/>
+        <ellipse cx="3.75" cy="1.65" rx="1.5" ry="1.05"/>
+        <ellipse cx="8.75" cy="1.65" rx="1.5" ry="1.05"/>
+      </g>
+    </symbol>
+
+    <!-- 薄弱项卡片外形 -->
+    <symbol id="i-blob" viewBox="0 0 202 114">
+      <path d="M40.5 0h78.65a27.35 27.35 0 0 1 27.35 27.2 28.25 28.25 0 0 0 28.9 28.3A25.5 25.5 0 0 1 201.5 81v10a22.5 22.5 0 0 1-22.5 22.5H40.5A40.8 40.8 0 0 1 0 72.7V40.8A40.8 40.8 0 0 1 40.5 0Z"/>
+    </symbol>
+
+    <!-- 学科宫格：外形右上角为 48px 圆形按钮留出凹口 -->
+    <symbol id="i-subject-card" viewBox="0 0 238 184">
+      <path d="M31 0H156A30 30 0 0 1 184.8 38.4 33 33 0 0 0 216.5 55.9 20 20 0 0 1 238 76V153A31 31 0 0 1 207 184H31A31 31 0 0 1 0 153V31A31 31 0 0 1 31 0Z"/>
+    </symbol>
+    <!-- 38px 分段进度环：5 段中已完成 3 段 -->
+    <symbol id="i-ring-dash" viewBox="0 0 38 38">
+      <g fill="none" stroke-width="4.5" transform="rotate(-90 19 19)">
+        <circle cx="19" cy="19" r="16.75" pathLength="360" stroke="var(--ring)" stroke-dasharray="60 12 60 228" stroke-dashoffset="-6"/>
+        <circle cx="19" cy="19" r="16.75" pathLength="360" stroke="currentColor" stroke-dasharray="60 12 60 12 60 156" stroke-dashoffset="-150"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="page">
+
+  <img class="bg" src="assets/background.png" alt="">
+
+  <!-- ================= 顶栏 ================= -->
+  <h1 class="topbar__title">错题本</h1>
+
+  <button class="pill pill--icon" style="left:30px" aria-label="返回" data-view="detail">
+    <svg width="24" height="24"><use href="#i-chevron-left-24"/></svg>
+  </button>
+
+  <button class="pill pill--icon" style="left:421px" aria-label="错题本首页" aria-expanded="false" data-view="home">
+    <svg width="20" height="20"><use href="#i-grid"/></svg>
+  </button>
+
+  <nav class="pill subjects" aria-label="学科">
+    <span class="subjects__active"><b>数学</b><i>36</i></span>
+    <span class="subjects__item" style="--x:128px"><b>语文</b><i>36</i></span>
+    <span class="subjects__item" style="--x:227px"><b>英语</b><i>36</i></span>
+    <span class="subjects__item" style="--x:326px"><b>科学</b><i>36</i></span>
+    <span class="subjects__item" style="--x:425px"><b>地理</b><i>36</i></span>
+    <span class="subjects__item" style="--x:524px"><b>历史</b><i>36</i></span>
+  </nav>
+
+  <button class="pill pill--entry">
+    <svg width="23" height="20"><use href="#i-camera-plus"/></svg>录入错题
+  </button>
+
+  <!-- ================= 单科详情视图 ================= -->
+  <div class="view view--detail">
+
+  <!-- ================= 本周复习建议 ================= -->
+  <h2 class="section-title section-title--review">本周复习建议</h2>
+  <span class="section-date">12.07-12.13</span>
+
+  <div class="progress">
+    <span class="progress__fill"></span>
+  </div>
+  <div class="progress__dots">
+    <span class="dot"><svg class="dot__check" style="left:6px"><use href="#i-check"/></svg></span>
+    <span class="dot"><svg class="dot__check"><use href="#i-check"/></svg></span>
+    <span class="dot dot--todo"><svg class="dot__check dot__check--todo"><use href="#i-check"/></svg></span>
+    <span class="dot dot--todo"><svg class="dot__check dot__check--todo"><use href="#i-check"/></svg></span>
+    <span class="dot dot--todo"><svg class="dot__gift"><use href="#i-gift"/></svg></span>
+  </div>
+
+  <h3 class="sub-title sub-title--fix">订正本周错题</h3>
+  <span class="sub-note sub-note--fix">及时订正消灭错题</span>
+
+  <section class="glass panel--review">
+    <img class="ill-paper" src="assets/paper.png" alt="">
+    <div class="review-head">
+      <span class="review-head__ring"><svg width="36" height="36"><use href="#i-arc-thick"/></svg></span>
+      <p class="review-head__count"><b>48</b><span>题未订正 / 共132道题</span></p>
+    </div>
+    <button class="btn btn--fix">立即订正</button>
+
+    <div class="qcards">
+      <article class="qcard">
+        <span class="qcard__under"></span>
+        <div class="qcard__body">
+          <span class="tag">应用题·追击问题</span>
+          <p class="qcard__text">甲、乙两人分别从相距18千米的A村和B村同时向东而行，甲骑车每小时行14千米，乙步行每小时走5千米。几小时后甲可以追上乙?</p>
+          <span class="qcard__solved">27392人已解决</span>
+          <span class="stars">
+            <svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg class="is-outline"><use href="#i-star-outline"/></svg>
+          </span>
+          <span class="qcard__go"><svg width="24" height="24"><use href="#i-chevron-right-24"/></svg></span>
+        </div>
+      </article>
+      <article class="qcard">
+        <span class="qcard__under"></span>
+        <div class="qcard__body">
+          <span class="tag">应用题·相遇问题</span>
+          <p class="qcard__text">甲乙两地相距480千米，客车、货车分别从甲、乙两地同时出发相向而行，客车每小时行70千米，货车每小时行50千米，相遇时，两车各行了多少千米?</p>
+          <span class="qcard__solved">47382人已解决</span>
+          <span class="stars">
+            <svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg>
+          </span>
+          <span class="qcard__go"><svg width="24" height="24"><use href="#i-chevron-right-24"/></svg></span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= 攻克本周薄弱项 ================= -->
+  <h3 class="sub-title sub-title--weak">攻克本周薄弱项</h3>
+  <span class="sub-note sub-note--weak">错因分析·精准巩固</span>
+
+  <div class="blobs">
+    <article class="blob" style="--num:#4199fb">
+      <svg class="blob__shape"><use href="#i-blob"/></svg>
+      <p class="blob__title"><b>校内同步知识</b><br><i>薄弱项</i></p>
+      <b class="blob__num">3</b>
+      <span class="blob__total">个待巩固/共10个</span>
+      <button class="blob__btn blob__btn--arrow" aria-label="查看"><svg><use href="#i-arrow-up-right"/></svg></button>
+    </article>
+    <article class="blob" style="--num:#06bf8f">
+      <svg class="blob__shape"><use href="#i-blob"/></svg>
+      <p class="blob__title"><b>做题习惯</b><br><i>薄弱项</i></p>
+      <b class="blob__num">0</b>
+      <span class="blob__total">个待巩固/共10个</span>
+      <button class="blob__btn blob__btn--check" aria-label="已完成"><svg><use href="#i-check"/></svg></button>
+    </article>
+    <article class="blob" style="--num:#06bf8f">
+      <svg class="blob__shape"><use href="#i-blob"/></svg>
+      <p class="blob__title"><b>计算</b><br><i>薄弱项</i></p>
+      <b class="blob__num">0</b>
+      <span class="blob__total">个待巩固/共10个</span>
+      <button class="blob__btn blob__btn--check" aria-label="已完成"><svg><use href="#i-check"/></svg></button>
+    </article>
+    <article class="blob" style="--num:#4199fb">
+      <svg class="blob__shape"><use href="#i-blob"/></svg>
+      <p class="blob__title"><b>题目未掌握</b><br><i>薄弱项</i></p>
+      <b class="blob__num">3</b>
+      <span class="blob__total">个待巩固/共10个</span>
+      <button class="blob__btn blob__btn--arrow is-shifted" aria-label="查看"><svg><use href="#i-arrow-up-right"/></svg></button>
+    </article>
+  </div>
+
+  <!-- ================= 每周高频错题 ================= -->
+  <section class="weekly">
+    <div class="weekly__inner">
+      <div>
+        <p class="weekly__head">
+          <span class="weekly__title">每周高频错题</span>
+          <span class="weekly__tag">36824人已完成</span>
+        </p>
+        <p class="weekly__desc">每周一早6点更新，同地区、年级高频错题TOP20</p>
+      </div>
+      <button class="btn">开始练习</button>
+    </div>
+  </section>
+
+  <img class="ill-folder" src="assets/folder.png" alt="">
+
+  <!-- ================= 我的错题 ================= -->
+  <section class="glass panel--mine is-errors">
+    <h2 class="panel-title panel-title--errors">我的错题</h2>
+    <ul class="rows rows--errors">
+      <li class="row">
+        <div class="row__main">
+          <span class="row__icon" style="--w:80px;--my:-40px"><img src="assets/module-all.png" alt=""></span>
+          <p class="row__text"><span class="row__name">全部错题</span><span class="row__meta">327个待巩固/共534个</span></p>
+        </div>
+        <span class="row__go">
+          <span class="row__ring"></span>
+          <svg class="row__arc"><use href="#i-arc"/></svg>
+          <svg class="row__chevron"><use href="#i-chevron-right-18"/></svg>
+        </span>
+      </li>
+      <li class="row">
+        <div class="row__main">
+          <span class="row__icon" style="--w:66px;--my:-31px"><img src="assets/module-month.png" alt=""></span>
+          <p class="row__text"><span class="row__name">本月错题</span><span class="row__meta">0个待巩固/共534个</span></p>
+        </div>
+        <span class="row__go">
+          <span class="row__ring row__ring--done"></span>
+          <svg class="row__chevron"><use href="#i-chevron-right-18"/></svg>
+        </span>
+      </li>
+      <li class="row">
+        <div class="row__main">
+          <span class="row__icon" style="--w:70px;--my:-35px"><img src="assets/module-term.png" alt=""></span>
+          <p class="row__text"><span class="row__name">学期错题</span><span class="row__meta">327个待巩固/共534个</span></p>
+        </div>
+        <span class="row__go">
+          <span class="row__ring"></span>
+          <svg class="row__arc"><use href="#i-arc"/></svg>
+          <svg class="row__chevron"><use href="#i-chevron-right-18"/></svg>
+        </span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ================= 我的薄弱项 ================= -->
+  <section class="glass panel--mine is-weak">
+    <h2 class="panel-title panel-title--weak">我的薄弱项</h2>
+    <ul class="rows rows--weak">
+      <li class="row">
+        <div class="row__main">
+          <span class="row__icon" style="--w:76px;--my:-38px"><img src="assets/module-sync.png" alt=""></span>
+          <p class="row__text"><span class="row__name">校内同步知识薄弱项</span><span class="row__meta">327个待巩固/共534个</span></p>
+        </div>
+        <span class="row__go">
+          <span class="row__ring"></span>
+          <svg class="row__arc"><use href="#i-arc"/></svg>
+          <svg class="row__chevron"><use href="#i-chevron-right-18"/></svg>
+        </span>
+      </li>
+      <li class="row">
+        <div class="row__main">
+          <span class="row__icon" style="--w:80px;--my:-40px"><img src="assets/module-habit.png" alt=""></span>
+          <p class="row__text"><span class="row__name">做题习惯薄弱项</span><span class="row__meta">327个待巩固/共534个</span></p>
+        </div>
+        <span class="row__go">
+          <span class="row__ring"></span>
+          <svg class="row__arc"><use href="#i-arc"/></svg>
+          <svg class="row__chevron"><use href="#i-chevron-right-18"/></svg>
+        </span>
+      </li>
+      <li class="row">
+        <div class="row__main">
+          <span class="row__icon" style="--w:66px;--my:-32px"><img src="assets/module-calc.png" alt=""></span>
+          <p class="row__text"><span class="row__name">计算薄弱项</span><span class="row__meta">0个待巩固/共534个</span></p>
+        </div>
+        <span class="row__go">
+          <span class="row__ring row__ring--done"></span>
+          <svg class="row__chevron"><use href="#i-chevron-right-18"/></svg>
+        </span>
+      </li>
+      <li class="row">
+        <div class="row__main">
+          <span class="row__icon" style="--w:80px;--my:-39px"><img src="assets/module-unmastered.png" alt=""></span>
+          <p class="row__text"><span class="row__name">题目未掌握</span><span class="row__meta">0个待巩固/共534个</span></p>
+        </div>
+        <span class="row__go">
+          <span class="row__ring row__ring--done"></span>
+          <svg class="row__chevron"><use href="#i-chevron-right-18"/></svg>
+        </span>
+      </li>
+    </ul>
+  </section>
+
+  </div><!-- /view--detail -->
+
+  <!-- ================= 错题本首页：学科宫格 ================= -->
+  <section class="view view--home home" aria-label="错题本首页">
+    <article class="scard">
+      <svg class="scard__shape"><use href="#i-subject-card"/></svg>
+      <svg class="scard__ring"><use href="#i-ring-dash"/></svg>
+      <h2 class="scard__title">数学</h2>
+      <p class="scard__list">本周还有<br><b>3</b>题未订正/共10个<br><b>2</b>个薄弱项未攻克</p>
+      <button class="blob__btn blob__btn--arrow" style="--btn-x:190px" aria-label="进入数学错题本"><svg><use href="#i-arrow-up-right"/></svg></button>
+    </article>
+    <article class="scard">
+      <svg class="scard__shape"><use href="#i-subject-card"/></svg>
+      <svg class="scard__ring"><use href="#i-ring-dash"/></svg>
+      <h2 class="scard__title">语文</h2>
+      <p class="scard__list">本周还有<br><b>3</b>题未订正/共10个<br><b>2</b>个薄弱项未攻克</p>
+      <button class="blob__btn blob__btn--arrow" style="--btn-x:190px" aria-label="进入语文错题本"><svg><use href="#i-arrow-up-right"/></svg></button>
+    </article>
+    <article class="scard">
+      <svg class="scard__shape"><use href="#i-subject-card"/></svg>
+      <svg class="scard__ring"><use href="#i-ring-dash"/></svg>
+      <h2 class="scard__title">英语</h2>
+      <p class="scard__list">本周还有<br><b>3</b>题未订正/共10个<br><b>2</b>个薄弱项未攻克</p>
+      <button class="blob__btn blob__btn--arrow" style="--btn-x:190px" aria-label="进入英语错题本"><svg><use href="#i-arrow-up-right"/></svg></button>
+    </article>
+    <article class="scard">
+      <svg class="scard__shape"><use href="#i-subject-card"/></svg>
+      <svg class="scard__ring"><use href="#i-ring-dash"/></svg>
+      <h2 class="scard__title">科学</h2>
+      <p class="scard__list">本周还有<br><b>3</b>题未订正/共10个<br><b>2</b>个薄弱项未攻克</p>
+      <button class="blob__btn blob__btn--arrow" style="--btn-x:190px" aria-label="进入科学错题本"><svg><use href="#i-arrow-up-right"/></svg></button>
+    </article>
+    <article class="scard">
+      <svg class="scard__shape"><use href="#i-subject-card"/></svg>
+      <svg class="scard__ring"><use href="#i-ring-dash"/></svg>
+      <h2 class="scard__title">地理</h2>
+      <p class="scard__list">本周还有<br><b>3</b>题未订正/共10个<br><b>2</b>个薄弱项未攻克</p>
+      <button class="blob__btn blob__btn--arrow" style="--btn-x:190px" aria-label="进入地理错题本"><svg><use href="#i-arrow-up-right"/></svg></button>
+    </article>
+    <article class="scard">
+      <svg class="scard__shape"><use href="#i-subject-card"/></svg>
+      <svg class="scard__ring"><use href="#i-ring-dash"/></svg>
+      <h2 class="scard__title">历史</h2>
+      <p class="scard__list">本周还有<br><b>3</b>题未订正/共10个<br><b>2</b>个薄弱项未攻克</p>
+      <button class="blob__btn blob__btn--arrow" style="--btn-x:190px" aria-label="进入历史错题本"><svg><use href="#i-arrow-up-right"/></svg></button>
+    </article>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  var page = document.querySelector('.page');
+  var detail = page.querySelector('.view--detail');
+  var home = page.querySelector('.view--home');
+  var toggle = page.querySelector('[data-view="home"]');
+  var back = page.querySelector('[data-view="detail"]');
+
+  function show(isHome) {
+    page.classList.toggle('is-home', isHome);
+    toggle.setAttribute('aria-expanded', String(isHome));
+    detail.inert = isHome;
+    home.inert = !isHome;
+  }
+
+  toggle.addEventListener('click', function () {
+    var isHome = !page.classList.contains('is-home');
+    show(isHome);
+    if (isHome) home.querySelector('.blob__btn').focus({ preventScroll: true });
+  });
+  back.addEventListener('click', function () {
+    if (page.classList.contains('is-home')) return;
+    show(true);
+    home.querySelector('.blob__btn').focus({ preventScroll: true });
+  });
+  home.querySelectorAll('.blob__btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      show(false);
+      toggle.focus({ preventScroll: true });
+    });
+  });
+
+  show(false);
+})();
+</script>
+
+</body>
+</html>
